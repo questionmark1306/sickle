@@ -1,0 +1,69 @@
+.sheet {
+  min-width: 0;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px 15px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.head h2 { font-size: 1.1rem; font-weight: 710; }
+.head p { color: var(--muted); font-size: .87rem; line-height: 1.45; }
+.candidates { margin: 0; padding: 0; list-style: none; }
+.strategy {
+  display: grid;
+  grid-template-columns: minmax(175px, .82fr) minmax(115px, .55fr) minmax(0, 1.5fr);
+  align-items: stretch;
+  min-width: 0;
+}
+.strategy + .strategy { border-top: 1px solid var(--separator); }
+.identity, .rules { padding: 15px 16px; min-width: 0; }
+.identity h3 { font-size: 1.03rem; font-weight: 710; line-height: 1.4; overflow-wrap: anywhere; }
+.identity p { margin-top: 4px; color: var(--muted); font-size: .86rem; line-height: 1.45; }
+.original {
+  display: inline-block;
+  max-width: 100%;
+  margin-top: 5px;
+  padding: 6px 0;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+  font-size: .85rem;
+}
+.original:hover { text-decoration-thickness: 2px; }
+.evidence {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 15px 14px;
+  border-inline: 1px solid var(--separator);
+  background: var(--watch-bg);
+}
+.evidence dt { color: var(--subtle); font-size: .81rem; font-weight: 610; }
+.evidence dd { margin-top: 5px; overflow-wrap: anywhere; line-height: 1.45; }
+.winRate { color: var(--accent); font-weight: 690; font-variant-numeric: tabular-nums; }
+.rules { display: grid; gap: 7px; }
+.rules > div { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 7px 12px; }
+.rules dt { color: var(--subtle); font-size: .84rem; font-weight: 640; white-space: nowrap; }
+.rules dd { color: var(--text); font-size: .88rem; line-height: 1.5; overflow-wrap: anywhere; }
+
+@media (max-width: 810px) {
+  .strategy { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
+  .rules { grid-column: 1 / -1; border-top: 1px solid var(--separator); padding-block: 9px 12px; }
+  .evidence { border-right: 0; }
+}
+
+@media (max-width: 515px) {
+  .head, .identity, .evidence, .rules { padding-inline: 11px; }
+  .strategy { grid-template-columns: minmax(0, 1fr); }
+  .identity { padding-block: 12px 7px; }
+  .evidence { border-inline: 0; border-top: 1px solid var(--separator); padding-block: 8px 10px; }
+}

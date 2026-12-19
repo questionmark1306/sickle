@@ -1,0 +1,83 @@
+.page {
+  --paper: #f4f6fc;
+  --ink: #121d32;
+  --cobalt: #234ddf;
+  --deep: #1736ad;
+  --pale: #c6d2ff;
+  --rule: #b9c5de;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(26rem, 1fr);
+  min-height: 100svh;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: Inter, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+}
+
+.marketSide {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 38rem;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--cobalt);
+  padding: 7% 10% 22%;
+  color: #fff;
+}
+
+.brand {
+  font-family: Geist, Inter, "Segoe UI", sans-serif;
+  font-weight: 730;
+  font-size: clamp(5rem, 11vw, 11rem);
+  letter-spacing: -.075em;
+  line-height: .88;
+}
+
+.brand span { color: var(--pale); }
+
+.art {
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 51%;
+  background: repeating-linear-gradient(0deg, transparent 0 calc(20% - 1px), #c6d2ff30 calc(20% - 1px) 20%);
+  border-top: 1px solid #c6d2ff30;
+  overflow: hidden;
+}
+
+.plot { position: absolute; inset: 6% 5% 7%; display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); }
+.column { position: relative; min-width: 0; }
+.candle { position: absolute; left: 50%; width: 1px; background: #e2eaffb8; }
+.candle i { display: block; position: absolute; top: 50%; left: 50%; width: clamp(.42rem, 1.5vw, 1.25rem); transform: translate(-50%, -50%); background: #758cff; }
+.candle[data-advance="true"] i { background: #cfdaff; }
+.volume { position: absolute; bottom: 0; left: 50%; width: 40%; transform: translateX(-50%); background: #e2eaff47; }
+
+.signIn { display: grid; align-items: center; justify-items: center; padding: 3rem clamp(2rem, 6vw, 8rem); }
+.signInBody { width: min(100%, 24rem); }
+.signInBody h1 { margin: 0 0 2.5rem; font-size: clamp(1.8rem, 3vw, 2.55rem); line-height: 1.2; letter-spacing: -.04em; font-weight: 740; }
+.form { display: grid; }
+.passwordNotice { margin-bottom: 1.2rem; border-left: 3px solid var(--cobalt); background: #e9eeff; color: var(--deep); padding: .75rem .85rem; line-height: 1.5; }
+.form label { margin-bottom: .6rem; font-weight: 630; }
+.form input { width: 100%; border: 1px solid var(--rule); border-radius: 6px; min-height: 3.35rem; padding: .7rem .9rem; background: white; color: var(--ink); font-size: 1.1rem; }
+.form input[name="username"] { margin-bottom: 1.35rem; }
+.passwordField { position: relative; }
+.passwordField input { padding-right: 6rem; }
+.passwordField button { position: absolute; inset-block: 4px; right: 4px; padding-inline: .7rem; background: transparent; border: 0; border-radius: 4px; font-size: .92rem; color: var(--deep); cursor: pointer; }
+.passwordField button:hover { background: #e9eeff; }
+.form :is(button, input):focus-visible { outline: 2px solid var(--cobalt); outline-offset: 3px; }
+.submit { margin-top: 1.65rem; min-height: 3.4rem; font-size: 1.08rem; font-weight: 670; background: var(--cobalt); color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
+.submit:hover:not(:disabled) { background: var(--deep); }
+.error { margin: .8rem 0 0; color: #a02139; line-height: 1.55; }
+
+@media (max-width: 720px) {
+  .page { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .marketSide { padding: 1.5rem 1.35rem 1.65rem; min-height: 11rem; }
+  .brand { font-size: 4.2rem; }
+  .art { width: min(62%, 26rem); height: 80%; left: auto; border-top: 0; opacity: .56; }
+  .plot { left: 0; right: 0; }
+  .signIn { align-items: start; padding: 2.25rem 1.35rem 2.75rem; }
+  .signInBody h1 { margin-bottom: 1.65rem; }
+}

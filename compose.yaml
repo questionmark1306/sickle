@@ -1,0 +1,114 @@
+name: sickle
+
+x-restart: &restart
+  restart: unless-stopped
+  logging:
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+x-backend-env: &backend-env
+  DATABASE_URL: postgresql://sickle:${POSTGRES_PASSWORD:?Run sh deploy/bootstrap.sh first}@db:5432/sickle
+  REDIS_URL: redis://redis:6379/0
+  SICKLE_SEED_DEMO: ${SICKLE_SEED_DEMO:-false}
+  SICKLE_BAOSTOCK: ${SICKLE_BAOSTOCK:-true}
+
+services:
+  gateway:
+    <<: *restart
+    image: ${NGINX_IMAGE:-nginx:stable-alpine}
+    ports:
+      - "${SICKLE_BIND:-127.0.0.1}:${SICKLE_PORT:-8088}:8080"
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      frontend:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+
+  frontend:
+    <<: *restart
+    build:
+      context: ./frontend
+      args:
+        NODE_IMAGE: ${NODE_IMAGE:-node:24-bookworm-slim}
+    environment:
+      NEXT_TELEMETRY_DISABLED: "1"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 4s
+      retries: 6
+
+  backend:
+    <<: *restart
+    image: sickle-backend:local
+    build:
+      context: ./backend
+    environment:
+      <<: *backend-env
+      SICKLE_SECURE_COOKIE: ${SICKLE_SECURE_COOKIE:-false}
+    volumes:
+      - ./.secrets/session/owner:/run/sickle-auth/owner:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=3).close()"]
+      interval: 10s
+      timeout: 4s
+      retries: 6
+
+  worker:
+    <<: *restart
+    image: sickle-backend:local
+    pull_policy: never
+    environment: *backend-env
+    command: ["celery", "-A", "app.tasks:celery_app", "worker", "--loglevel=INFO", "--concurrency=2"]
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  beat:
+    <<: *restart
+    image: sickle-backend:local
+    pull_policy: never
+    environment: *backend-env
+    command: ["celery", "-A", "app.tasks:celery_app", "beat", "--loglevel=INFO", "--schedule=/tmp/sickle-celerybeat"]
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  db:
+    <<: *restart
+    image: ${POSTGRES_IMAGE:-postgres:17-alpine}
+    environment:
+      POSTGRES_USER: sickle
+      POSTGRES_DB: sickle
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run sh deploy/bootstrap.sh first}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "sickle", "-d", "sickle"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+
+  redis:
+    <<: *restart
+    image: ${REDIS_IMAGE:-redis:7-alpine}
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres-data:
+  redis-data:
